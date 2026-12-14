@@ -69,6 +69,6 @@ function fitCits(){const n=Math.max(POP?1:0,Math.min(POP,VIS,HARD));let ch=0;whi
 function applyMe(){for(const c of cits)if(c.me){c.me=0;c.i=cits.indexOf(c);if(c._el)c._el.classList.remove('me')}
 if(MY<1||cits.length<2){if(meRing&&meRing.parent)meRing.parent.remove(meRing);return}
 const c=MY<cits.length?cits[MY]:cits[cits.length-1];c.me=1;c.i=MY;c.el.classList.add('me');c.nb.textContent=nameOf(MY);
-if(!meRing){meRing=new THREE.Mesh(new THREE.RingGeometry(.4,.53,28),new THREE.MeshBasicMaterial({color:0x3ddc97,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}));meRing.rotation.x=-Math.PI/2;meRing.position.y=.03}
+if(!meRing){meRing=new THREE.Mesh(new THREE.RingGeometry(.46,.5,40),new THREE.MeshBasicMaterial({color:0x3ddc97,transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide}));meRing.rotation.x=-Math.PI/2;meRing.position.y=.03}
 c.g.add(meRing)}
-async function poll(){try{const w=await(await fetch('/api/world?since='+rev,{cache:'no-store'})).json();if(!w.same)sync(w);$('dot').className=''}catch(e){$('dot').className='off'}}
+async function poll(){try{const w=await(await fetch('/api/world?since='+rev,{cache:'no-store'})).json();if(!w.same)sync(w);else if(W&&w.on&&w.on.join()!==(W.on||[]).join()){W.on=w.on;names()}$('dot').className=''}catch(e){$('dot').className='off'}}

@@ -388,7 +388,7 @@ def view(d):
     return {"rev": d["rev"], "country": d["country"], "stats": d["stats"], "capacity": capacity(d),
             "buildings": d["buildings"], "events": d["events"][:20], "catalog": CATALOG, "cost": COST, "day": DAY,
             "tier": [n for at, n in TIERS if d["stats"]["subs"] >= at][-1], "tiers": [n for _, n in TIERS],
-            "citizens": d["citizens"], "bot": runtime["bot_user"], "chat": d["chat"][-12:], "env": d["env"], "tz": TZ_NAME,
+            "citizens": d["citizens"], "pl": sorted({p["cid"] for p in d["players"].values()}), "bot": runtime["bot_user"], "chat": d["chat"][-12:], "env": d["env"], "tz": TZ_NAME,
             "weather": d.get("weather") or dict(WEATHER_DEFAULT),
             "goals": [{"at": a, "key": k, "title": t, "value": d["story"]["values"].get(k)} for a, k, t in GOALS]}
 

@@ -13,6 +13,12 @@ ONLINE_SEC, SEEN_SAVE, MAX_PLAYERS, PRUNE_DAYS = 75, 300, 5000, 120
 _live, _saved, _joins, _renames = {}, {}, {}, {}           # فقط در حافظه
 
 
+def online_cids(d):
+    """شناسهٔ کارکترهای بازیکنانِ آنلاین (برای نشانگر ظریف کنار اسم؛ فقط حافظه، بدون نوشتن در دیتابیس)"""
+    t = time.time()
+    return sorted({p["cid"] for k, p in d["players"].items() if t - _live.get(k, 0) < ONLINE_SEC})
+
+
 def cit_name(d, cid): return (d["citizens"].get(str(cid)) or {}).get("name", "")
 
 

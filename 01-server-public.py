@@ -5,6 +5,7 @@ import os, re, hashlib, zlib, threading
 from srv_config import WEB
 from srv_db import lock, save
 from srv_world import load, tick, view
+from srv_players import online_cids
 
 try:
     import brotli as _brotli                                # pip: Brotli — نبودِ آن فقط یعنی «براتلی خاموش»
@@ -24,8 +25,10 @@ def world():
     with lock:
         d = load()
         if tick(d): save(d)
-        if request.args.get("since", type=int) == d["rev"]: return jsonify(rev=d["rev"], same=True)
-        return jsonify(view(d))
+        on = online_cids(d)                                # حضور آنلاین rev را بالا نمی‌برد؛ در هر دو پاسخ (same و کامل) می‌آید
+        if request.args.get("since", type=int) == d["rev"]: return jsonify(rev=d["rev"], same=True, on=on)
+        v = view(d); v["on"] = on
+        return jsonify(v)
 
 
 @bp.get("/healthz")
