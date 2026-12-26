@@ -36,6 +36,7 @@ const GAME_FILES=[
   '11-features-music',
   '05-core-perf',
   '05-core-main',
+  '13-studio-editor',
 ];
 
 // دریافت موازی فایل‌ها، اجرای ترتیبی برای حفظ وابستگی‌های سراسری

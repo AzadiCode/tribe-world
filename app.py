@@ -16,6 +16,7 @@ PARTS = (  # (نام مستعار, فایل)
     ("srv_telegram", "01-server-telegram.py"),
     ("srv_players",  "01-server-players.py"),
     ("srv_admin",    "01-server-admin.py"),
+    ("srv_studio",   "01-server-studio.py"),
     ("srv_public",   "01-server-public.py"),
     ("srv_init",     "01-server-init.py"),
 )
