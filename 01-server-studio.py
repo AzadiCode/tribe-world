@@ -41,7 +41,7 @@ def restore(t):
 def listing():
     reg()
     d = index()
-    return jsonify(models=d["models"], places=d["places"])
+    return jsonify(models=d["models"], places=d["places"], citizen=d.get("citizen"))
 
 @bp.get("/api/studio/model/<mid>")
 def one(mid):
@@ -76,6 +76,18 @@ def save_model():
         put(d)
         reg()
     return jsonify(meta)
+
+@bp.post("/api/admin/studio/citizen")
+@admin_only
+def save_citizen():
+    j = request.get_json(silent=True) or {}
+    col_ = {k: [int(c) & 0xffffff for c in v][:8] for k, v in (j.get("colors") or {}).items() if k in ("skin", "cloth", "hair", "pants", "shoes") and v}
+    sc = {k: [max(.5, min(2.0, float(n))) for n in v][:3] for k, v in (j.get("scale") or {}).items() if k in ("head", "body", "arm", "leg")}
+    with lock:
+        d = index()
+        d["citizen"] = {"colors": col_, "scale": sc}
+        put(d)
+    return jsonify(ok=True)
 
 @bp.post("/api/admin/studio/places")
 @admin_only
