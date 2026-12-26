@@ -64,7 +64,7 @@ const PRESET={wood:['چوب',0x8a5a32,.8,0],stone:['سنگ',0x9a9a94,1,0],metal:
 const opts=o=>Object.entries(o).map(([k,v])=>`<option value="${k}">${Array.isArray(v)?v[0]:v}</option>`).join('');
 const $s=q=>S.el.querySelector(q);
 function snap(){rest(S.root);S.hist.push(S.root.children.map(c=>c.clone(true)));if(S.hist.length>25)S.hist.shift()}
-function select(o){S.sel=o;o?S.tc.attach(o):S.tc.detach();S.box.visible=!!o;o&&S.box.setFromObject(o);$s('#stn').textContent=o?(o.name||'قطعه'):'چیزی انتخاب نشده';
+function select(o){S.sel=o;S.el.classList.toggle('has',!!o);o?S.tc.attach(o):S.tc.detach();S.box.visible=!!o;o&&S.box.setFromObject(o);$s('#stn').textContent=o?(o.name||'قطعه'):'چیزی انتخاب نشده';
  const m=o&&[].concat(meshes(o)[0]?.material||[])[0],a=o?.userData.anim;if(m){$s('#stc').value='#'+m.color.getHexString();$s('#strough').value=m.roughness;$s('#stmetal').value=m.metalness}
  $s('#sta').value=a?.type||'';$s('#stw').value=a?.when||'always';$s('#stv').value=a?.speed||1}
 function split(src){const g=src.index?src.toNonIndexed():src,p=g.attributes.position,up=[],ids={},find=a=>{while(up[a]!==a)a=up[a]=up[up[a]];return a},v=[];
@@ -83,10 +83,10 @@ const std=m=>m.isMeshStandardMaterial?m.clone():new THREE.MeshStandardMaterial({
 function addObj(o,name){snap();o.name=name;S.root.add(o);select(o)}
 function fit(o){const b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3()),k=4/Math.max(s.x,s.y,s.z,.001),c=b.getCenter(new THREE.Vector3());const w=new THREE.Group();o.position.sub(new THREE.Vector3(c.x,b.min.y,c.z));w.add(o);w.scale.setScalar(k);return w}
 async function open(){const L=await lib();if(S)return;
- const el=document.createElement('div');el.id='st';el.innerHTML=`<header><input id="stname" value="مدل تازه"><button data-a="save">ذخیره</button><button data-a="undo">برگشت</button><button data-a="close">بستن</button></header><canvas></canvas><div class="p">
+ const el=document.createElement('div');el.id='st';el.innerHTML=`<header><input id="stname" value="مدل تازه"><button data-a="save">ذخیره</button><button data-a="undo">برگشت</button><button data-a="close">بستن</button></header><div class="chips">${[...new Set([...BP_CATS.flatMap(c=>c[2].map(x=>x[0])),...Object.keys(W.catalog)])].filter(k=>W.catalog[k]&&!['road','path','wall'].includes(k)).map(k=>[k,W.catalog[k]]).map(([k,v])=>`<button data-a="pick" data-i="${k}">${apEsc(v)}</button>`).join('')}</div><canvas></canvas><div class="p">
  <nav>${[['m','مدل'],['c','رنگ'],['a','حرکت'],['s','انتشار'],['z','شهروند']].map(([k,n])=>`<button data-a="tab" data-i="${k}">${n}</button>`).join('')}</nav>
  <b id="stn"></b>
- <section data-s="m"><div><select id="stgame"><option value="">ویرایش مدل بازی…</option>${opts(Object.fromEntries(Object.entries(W.catalog).filter(([k])=>!['road','path','wall'].includes(k)&&!k.startsWith('u_'))))}</select><select id="stadd"><option value="">+ شکل</option>${opts(PRIM)}</select><label>فایل GLB / OBJ<input id="stfile" type="file" accept=".glb,.obj" hidden></label></div>
+ <section data-s="m"><div><select id="stadd"><option value="">+ شکل</option>${opts(PRIM)}</select><label>فایل GLB / OBJ<input id="stfile" type="file" accept=".glb,.obj" hidden></label></div>
  <div class="tools"><button data-a="translate">✥<small>جابه‌جا</small></button><button data-a="rotate">⟳<small>چرخش</small></button><button data-a="scale">⤢<small>اندازه</small></button><button data-a="dup">⧉<small>تکثیر</small></button><button data-a="del">✕<small>حذف</small></button><button data-a="into">⋔<small>تفکیک</small></button></div></section>
  <section data-s="c" hidden><div><select id="stm"><option value="">متریال آماده</option>${opts(PRESET)}</select><input id="stc" type="color"><label>بافت<input id="sttex" type="file" accept="image/*" hidden></label></div>
  <div>زبری<input id="strough" type="range" max="1" step=".05">فلزی<input id="stmetal" type="range" max="1" step=".05"></div></section>
@@ -100,7 +100,7 @@ async function open(){const L=await lib();if(S)return;
  r.setPixelRatio(Math.min(devicePixelRatio,2));sc.background=new THREE.Color(0x24324a);cm.position.set(7,6,9);
  const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(5,9,6);sc.add(root,sun,new THREE.HemisphereLight(0xdfeaff,0x55483a,1.6),new THREE.GridHelper(20,20,0x7f97bd,0x41557a));
  const oc=new OrbitControls(cm,cv),tc=new L.TransformControls(cm,cv);sc.add(tc);tc.setSize(.8);tc.addEventListener('dragging-changed',e=>{oc.enabled=!e.value;if(e.value)snap()});
- const box=new THREE.BoxHelper(root,0xffd257);sc.add(box);S={box,el,r,root,tc,oc,hist:[],sel:null,id:null,clips:[]};
+ const box=new THREE.BoxHelper(root,0xffd257);sc.add(box);S={cm,box,el,r,root,tc,oc,hist:[],sel:null,id:null,clips:[]};
  const rc=new THREE.Raycaster();let d0;cv.onpointerdown=e=>d0=[e.clientX,e.clientY];
  cv.onpointerup=e=>{if(!d0||Math.hypot(e.clientX-d0[0],e.clientY-d0[1])>6||tc.dragging)return;const b=cv.getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cm);
   select(rc.intersectObjects(root.children,true)[0]?.object||null)};
@@ -108,7 +108,8 @@ async function open(){const L=await lib();if(S)return;
  el.onchange=e=>change(e.target).catch(err=>{console.warn(err);toast('فایل یا مدل خوانده نشد')});
  (function loop(t){if(!S||S.el!==el)return;requestAnimationFrame(loop);const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.floor(w*r.getPixelRatio())){r.setSize(w,h,false);cm.aspect=w/h;cm.updateProjectionMatrix()}
   if(!tc.object||!tc.object.userData.anim)animate(root,t/1000);if(S.sel)box.update();r.render(sc,cm)})(0);
- select(null);await sync();list()}
+ select(null);await sync();list();await act('pick','house')}
+function frame(){const b=new THREE.Box3().setFromObject(S.root);if(b.isEmpty())return;const c=b.getCenter(new THREE.Vector3()),d=Math.max(...b.getSize(new THREE.Vector3()).toArray(),1)*2.1;S.oc.target.copy(c);S.cm.position.set(c.x+d*.65,c.y+d*.55,c.z+d*.75);S.oc.update()}
 function list(){if(S)$s('#stlib').innerHTML=IDX.models.map(m=>`<div>${apEsc(m.name)} <button data-a="edit" data-i="${m.id}">ویرایش</button><button data-a="place" data-i="${m.id}">قرار دادن در دنیا</button></div>`).join('')+'<button data-a="erase">حذف از دنیا</button>'}
 function close(){if(!S)return;S.tc.dispose();S.oc.dispose();S.r.dispose();S.el.remove();S=null}
 async function change(t){const v=t.value,f=t.files?.[0],id=t.id;
@@ -130,6 +131,7 @@ async function act(a,i){const o=S.sel;
  if(a==='dup'&&o){rest(S.root);const c=o.clone(true);c.position.x+=1;snap();o.parent.add(c);return select(c)}
  if(a==='del'&&o){snap();select(null);o.removeFromParent();return}
  if(a==='into'&&o){if(!o.isMesh)return toast('روی خود قطعه بزن');const parts=split(o.geometry);if(parts.length<2)return toast('این قطعه یکپارچه است');snap();const h=new THREE.Group();h.position.copy(o.position);h.quaternion.copy(o.quaternion);h.scale.copy(o.scale);parts.forEach((g,n)=>h.add(new THREE.Mesh(g,[].concat(o.material)[0].clone())));o.parent.add(h);o.removeFromParent();select(null);return toast(parts.length+' جزء جدا شد')}
+ if(a==='pick'){if(i.startsWith('u_'))await act('edit',i.slice(2));else await load(i);S.el.querySelectorAll('.chips button').forEach(b=>b.classList.toggle('on',b.dataset.i===i));return frame()}
  if(a==='citsave')return saveCit();if(a==='citreset')return saveCit(true);
  if(a==='tab'){if(i==='z')citForm();S.el.querySelectorAll('[data-s]').forEach(s=>s.hidden=s.dataset.s!==i);S.el.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.i===i));return}
  if(a==='orig'){const t=$s('#strep').value;if(!t)return;await api('/api/admin/studio/override/'+t,'DELETE');await sync(true);load(t);return toast('مدل اصلی برگشت')}
@@ -148,8 +150,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>#st{position:fixed;inset:0;
 #st .tools{display:grid;grid-template-columns:repeat(6,1fr)}#st .tools button{font-size:17px;padding:4px 0}#st small{display:block;font-size:10px}
 #st input[type=color]{width:26px;height:26px;padding:0;border:0;background:none}#st input[type=number]{width:56px}#st input[type=range]{width:70px}#st i{width:40px;font-style:normal}#st label.r{padding:2px 6px}
 #st h4,#st b{display:block;margin:2px 8px}#st [hidden]{display:none}#stp{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:8000}
-#adm{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;width:176px;gap:4px}#adm .btn{width:40px;height:40px;font-size:18px;margin:0}#adm.min>:not(#adt){display:none!important}#adm.min{width:40px}</style>`);
+#adm{flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;top:112px;bottom:auto;transform:none;inset-inline:auto 6px;max-width:calc(100vw - 12px);overflow-x:auto;gap:3px}#adm .btn{flex:0 0 34px;width:34px;height:34px;font-size:15px;margin:0;border-radius:9px}#adm.min>:not(#adt){display:none!important}#st .chips{position:sticky;display:flex;gap:4px;overflow-x:auto;padding:4px 8px;flex:none}#st .chips button{flex:none;padding:5px 10px}#st:not(.has) .tools{display:none}</style>`);
 const bar=document.getElementById('adm');if(bar){bar.classList.add('min');bar.insertAdjacentHTML('afterbegin','<div class="btn e g" id="adt" title="ابزار مدیر">⚙️</div>');bar.insertAdjacentHTML('beforeend','<div class="btn e g" id="stb" title="استودیوی مدل">🎨</div>');
+ if(bar)document.getElementById('adt').after(document.getElementById('stb'));
  document.getElementById('adt').onclick=e=>{e.stopPropagation();bar.classList.toggle('min')};document.getElementById('stb').onclick=e=>{e.stopPropagation();bar.classList.add('min');if(W)open()}}
 sync();setInterval(sync,20000);
 (function tick(t){requestAnimationFrame(tick);animate(PLACED,t/1000)})(0);
